@@ -82,3 +82,5 @@ One inbound per exit: port `61000+N`, path `/SECRET/eNNN` (three digits). The si
 
 ---
 Author: Amirjam000 · License: MIT
+
+**Copyright © 2026 Amirjam000. All rights reserved by the author under the MIT License terms.** You may use this project freely, but copying or republishing it under your own name without crediting Amirjam000 and linking this repository is theft, violates the license, and is not permitted.
