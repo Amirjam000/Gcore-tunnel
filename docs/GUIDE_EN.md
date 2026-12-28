@@ -1,4 +1,6 @@
-# Gcore CDN method — full guide (English)
+# Gcore-tunnel — full guide (English)
+
+Author: **Amirjam000** — https://github.com/Amirjam000
 
 Your server IP is filtered. Clients connect to **Gcore edge IPs** instead (clean IPs, including PoPs in countries next to Iran). Gcore forwards the WebSocket traffic over HTTPS to your server; nginx hands it to Xray, and Xray sends it out.
 
@@ -65,3 +67,6 @@ One inbound per exit: port `61000+N`, path `/SECRET/eNNN` (three digits). The si
 | Gcore certificate won't issue | CNAME not propagated yet, or proxied (orange) in Cloudflare; must be DNS only. |
 | Slow / drops | Pick another edge with the scanner; speed depends on the user's ISP. |
 | Allowance used up | 1 TB/month; check Gcore → Statistics. |
+
+---
+Author: Amirjam000 · License: MIT
