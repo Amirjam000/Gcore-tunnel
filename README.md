@@ -53,10 +53,17 @@ client ──TLS (SNI = cdn.example.com)──▶ Gcore edge (any PoP) ──HTT
      --countries TR,AE,AM,AZ,GE,KZ,IQ,OM,QA,BH,KW,SA --uuid UUID --top 20
    ```
 
-## Requirements
-- A domain you control (a free subdomain service with NS/CNAME control works).
-- A server with nginx on 443 and a valid certificate (Gcore connects to the origin over HTTPS).
-- Xray-core; Python 3.8+ for the tools (standard library only).
+## Prerequisites
+| # | Requirement | Notes |
+|---|---|---|
+| 1 | A Linux VPS outside the filtered network | Ubuntu/Debian, root or sudo over SSH, a public IPv4. The server IP itself does not need to be reachable by users. |
+| 2 | Port 443 open on the server | Gcore reaches the origin over HTTPS 443; allow it in the firewall / security group. |
+| 3 | A domain or subdomain with DNS control | Needed for the CNAME and the certificate. A free subdomain is fine if it allows CNAME or NS changes. |
+| 4 | nginx on 443 with a valid certificate | e.g. Let's Encrypt via certbot or acme.sh, because the origin protocol is HTTPS. |
+| 5 | Xray-core | Plain Xray, or a panel that can create VLESS + WebSocket inbounds (3x-ui, Marzban, ...). |
+| 6 | A Gcore account | Email signup only; free tier 1 TB/month, no card. |
+| 7 | A client app with VLESS + WS + TLS | Android: v2rayNG or Hiddify. iOS: Streisand or V2Box. Desktop: v2rayN, Nekoray or Hiddify. |
+| 8 | For the tools | Python 3.8+ (standard library only), curl, openssl. The scanner needs access to api.gcore.com and ip-api.com and should run from the users' network. |
 
 ## Notes
 - Several exits on one server: one inbound per exit on `127.0.0.1:61000+N` with path `/SECRET/eNNN`; the nginx regex maps `eNNN` → port `61NNN`.
@@ -79,6 +86,18 @@ client ──TLS (SNI = cdn.example.com)──▶ Gcore edge (any PoP) ──HTT
 ---
 
 ## خلاصه فارسی
+### پیش‌نیازها
+| # | پیش‌نیاز | توضیح |
+|---|---|---|
+| ۱ | سرور (VPS) لینوکس خارج از ایران | Ubuntu/Debian، دسترسی root یا sudo و SSH، آی‌پی IPv4 عمومی. لازم نیست آی‌پی سرور از ایران باز باشه. |
+| ۲ | پورت 443 باز روی سرور | جی‌کور از طریق 443 (HTTPS) به سرور وصل میشه؛ فایروال/Security Group باید 443 ورودی رو باز بذاره. |
+| ۳ | دامنه یا زیردامنه با کنترل DNS | برای رکورد CNAME و گواهی SSL. زیردامنه رایگان هم کافیه به شرطی که اجازه CNAME یا تغییر NS بده. |
+| ۴ | nginx روی 443 با گواهی معتبر | مثلا Let's Encrypt با certbot یا acme.sh. چون پروتکل origin در جی‌کور HTTPS هست. |
+| ۵ | Xray-core | خود Xray یا پنلی که VLESS + WebSocket بسازه (3x-ui، Marzban و...). |
+| ۶ | اکانت جی‌کور | ثبت‌نام فقط با ایمیل؛ پلن رایگان ماهی ۱ ترابایت، بدون کارت. |
+| ۷ | اپ کلاینت با پشتیبانی VLESS + WS + TLS | اندروید: v2rayNG یا Hiddify — iOS: Streisand یا V2Box — ویندوز/لینوکس: v2rayN، Nekoray یا Hiddify. |
+| ۸ | برای ابزارها | Python 3.8 به بالا (فقط کتابخانه استاندارد)، curl و openssl. اسکنر باید به api.gcore.com و ip-api.com دسترسی داشته باشه و بهتره از اینترنت خود کاربر اجرا بشه. |
+
 وقتی آی‌پی سرور فیلتره، کاربر به آی‌پی‌های تمیز edge جی‌کور وصل میشه (حتی نودهای ترکیه، امارات، عراق، ارمنستان، آذربایجان، گرجستان و...) و جی‌کور ترافیک وب‌سوکت رو با HTTPS به سرور می‌رسونه؛ nginx اون رو به xray میده.
 - رایگان: ماهی ۱ ترابایت، ثبت‌نام فقط با ایمیل، بدون کارت.
 - پروتکل: VLESS + WS + TLS روی 443.
