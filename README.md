@@ -1,4 +1,6 @@
-# Gcore CDN Method — VLESS + WebSocket + TLS behind a free CDN
+# Gcore-tunnel — VLESS + WebSocket + TLS behind Gcore's free CDN
+
+**Author:** [Amirjam000](https://github.com/Amirjam000) · **License:** MIT · **Language:** English / فارسی
 
 **[راهنمای فارسی کامل ← docs/GUIDE_FA.md](docs/GUIDE_FA.md)**
 
@@ -61,5 +63,31 @@ client ──TLS (SNI = cdn.example.com)──▶ Gcore edge (any PoP) ──HTT
 - Watch usage in Gcore → Statistics; the free tier is 1 TB per month.
 - Respect your provider's terms and your local laws.
 
+## FAQ
+**Does it cost anything?** No, as long as you stay inside Gcore's free 1 TB/month. No card is asked at signup.
+
+**Do I need a domain?** Yes, a domain or subdomain whose DNS you control (for the CNAME and the certificate).
+
+**Which edge should users pick?** The one that answers fastest on *their* network. Run the scanner from that network, or give users several edge links and let the client's ping test choose.
+
+**Can I run several outbounds/exits?** Yes: one Xray inbound per exit on `127.0.0.1:61000+N`, path `/SECRET/eNNN`. The nginx regex already maps every `eNNN` to its port.
+
+**Is the tunnel visible on the server IP?** No. Xray listens on localhost only; nginx exposes just the secret path on 443.
+
+**It stopped working.** See the troubleshooting table in the guide: usually WebSockets turned off, an expired origin certificate, a path mismatch, or a blocked edge on the user's ISP.
+
+---
+
+## خلاصه فارسی
+وقتی آی‌پی سرور فیلتره، کاربر به آی‌پی‌های تمیز edge گی‌کور وصل میشه (حتی نودهای ترکیه، امارات، عراق، ارمنستان، آذربایجان، گرجستان و...) و گی‌کور ترافیک وب‌سوکت رو با HTTPS به سرور می‌رسونه؛ nginx اون رو به xray میده.
+- رایگان: ماهی ۱ ترابایت، ثبت‌نام فقط با ایمیل، بدون کارت.
+- پروتکل: VLESS + WS + TLS روی 443.
+- آموزش قدم‌به‌قدم: [docs/GUIDE_FA.md](docs/GUIDE_FA.md) — پرامپت آماده برای هوش مصنوعی: [docs/PROMPT_FA.md](docs/PROMPT_FA.md)
+- اسکنر نودها: `tools/gcore_edge_scan.py` (از اینترنت خود کاربر اجرا کنید)
+- لیست ۱۶ نود تست‌شده در کشورهای همسایه: `edges/gcore_edges_neighbors.csv`
+
+## Author
+Made by **[Amirjam000](https://github.com/Amirjam000)**. Issues and pull requests are welcome.
+
 ## License
-MIT — see `LICENSE`.
+MIT — see `LICENSE`. © 2026 Amirjam000
