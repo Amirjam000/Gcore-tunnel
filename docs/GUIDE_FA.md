@@ -1,0 +1,79 @@
+# متد Gcore CDN برای عبور از فیلتر آی‌پی سرور (VLESS + WebSocket + TLS)
+
+[English version → GUIDE_EN.md](GUIDE_EN.md) · ساختار → [ARCHITECTURE.md](ARCHITECTURE.md)
+
+ایده: آی‌پی سرور فیلتره. کاربر به‌جای سرور به **edge های Gcore** وصل میشه (آی‌پی‌های تمیز، حتی تو کشورهای همسایه ایران مثل ترکیه، امارات، عراق، ارمنستان...). Gcore ترافیک WebSocket رو با HTTPS به سرور ما می‌رسونه، nginx اون رو به xray می‌ده و xray از خروجی ما بیرون می‌ره.
+
+```
+کاربر ──TLS(SNI=gc.دامنه)──> edge گی‌کور (مثلا استانبول) ──HTTPS──> nginx:443 سرور ──WS──> xray 127.0.0.1:61000 ──> اینترنت
+```
+
+- رایگان: پلن PAYG گی‌کور ماهی **۱ ترابایت** CDN رایگان داره، بدون کارت (فقط ایمیل).
+- پروتکل: VLESS + WS + TLS ، پورت 443.
+- نیاز: یه دامنه (یا زیردامنه) که DNSش دست خودت باشه، یه سرور با nginx روی 443 و گواهی معتبر، و xray.
+
+---
+
+## ۱) ساخت اکانت Gcore (فقط ایمیل)
+1. برو `https://gcore.com` → **Sign up** → ثبت‌نام با ایمیل و رمز (گوگل لازم نیست).
+2. لینک تأیید ایمیل رو باز کن.
+3. وارد پنل (`https://portal.gcore.com`) شو. سرویس **CDN** رو انتخاب کن؛ پلن پیش‌فرض Pay-As-You-Go با سهم رایگان ماهانه است. کارت وارد نکن؛ تا وقتی از سهم رایگان بالاتر نری چیزی لازم نیست.
+4. اگه چیزی مثل «WAAP» پیشنهاد داد روی حالت monitor/پیش‌فرض بذار (بلاک نکنه).
+
+## ۲) ساخت CDN Resource
+در پنل: **CDN → Create CDN resource** (حالت «Accelerate and protect whole website / dynamic content»):
+| گزینه | مقدار |
+|---|---|
+| Custom domain | `gc.yourdomain.tld` (یه زیردامنه) |
+| Origin | آی‌پی سرور، پورت **443** |
+| Origin protocol | **HTTPS** |
+| Caching | خاموش / Bypass (کش نکنه) |
+| WebSockets | **روشن** (Options → WebSockets) |
+| SSL | Free Let's Encrypt certificate (بعد از ست کردن CNAME صادر میشه) |
+
+بعد از ساخت، یه CNAME مثل `cl-xxxxxxxx.gcorecdn.com` میده.
+
+## ۳) DNS
+در DNS دامنه‌ات (مثلا کلادفلر):
+```
+gc   CNAME   cl-xxxxxxxx.gcorecdn.com     (اگه کلادفلره: DNS only / ابر خاکستری)
+```
+چند دقیقه بعد در Gcore گواهی Let's Encrypt رو صادر کن تا وضعیت Active بشه.
+
+## ۴) سرور: xray + nginx
+1. یه مسیر مخفی بساز (۱۲ کاراکتر تصادفی): `openssl rand -hex 6` → مثلا `a1b2c3d4e5f6`.
+2. اینباند xray: فایل `../server/xray-inbound.json` (VLESS، ws، بدون TLS، فقط روی 127.0.0.1:61000، path=`/SECRET/e000`). UUID کاربرها رو بذار.
+3. nginx: بلاک `../server/nginx-location.conf` رو داخل server بلاک 443 بذار، بعد `nginx -t && systemctl reload nginx`.
+   - nginx باید روی 443 گواهی معتبر داشته باشه (مثلا Let's Encrypt)؛ چون Origin protocol = HTTPS.
+4. تست:
+   ```
+   ./server/test_ws.sh gc.yourdomain.tld /SECRET/e000          # باید 101 بده
+   ./server/test_ws.sh gc.yourdomain.tld /SECRET/e000 92.38.142.30   # از edge استانبول
+   ```
+
+## ۵) لینک کاربر
+```
+vless://UUID@gc.yourdomain.tld:443?encryption=none&security=tls&sni=gc.yourdomain.tld&fp=chrome&alpn=http%2F1.1&type=ws&host=gc.yourdomain.tld&path=%2FSECRET%2Fe000#Gcore
+```
+نکته مهم: **address** رو میشه هر آی‌پی edge گی‌کور گذاشت (sni و host همون دامنه بمونه). اینطوری کاربر انتخاب می‌کنه از کدوم کشور وارد بشه.
+ساخت دسته‌ای: `python3 tools/make_links.py UUID /SECRET/e000 edges/gcore_edges_neighbors.csv gc.yourdomain.tld`
+
+## ۶) پیدا کردن edge های خوب (اسکنر)
+```
+python3 tools/gcore_edge_scan.py --domain gc.yourdomain.tld --path /SECRET/e000 \
+  --countries TR,AE,AM,AZ,GE,KZ,IQ,OM,QA,BH,KW,SA --uuid UUID --top 20
+```
+- لیست رسمی آی‌پی‌ها رو از `https://api.gcore.com/cdn/public-ip-list` می‌گیره (حدود ۹۷۰ آی‌پی)، کشورش رو پیدا می‌کنه، هرکدوم رو با WebSocket تست می‌کنه و سریع‌ترها رو CSV می‌کنه.
+- **از داخل ایران / همون اینترنت کاربر اجرا کن** تا نتیجه واقعی بده.
+- `../edges/gcore_edges_neighbors.csv` ۱۶ نود تست‌شده‌ست (YOUR.GCORE.DOMAIN رو با دامنه خودت عوض کن).
+
+## عیب‌یابی
+| علامت | علت / راه‌حل |
+|---|---|
+| تست 101 نمیده ولی مستقیم روی سرور میده | WebSockets در Gcore خاموشه یا Origin protocol اشتباهه (باید HTTPS:443). |
+| 502/525 | گواهی nginx روی origin نامعتبر/منقضی؛ یا سرور روی 443 جواب نمیده. |
+| 404 | path لینک با location nginx / wsSettings xray یکی نیست. |
+| گواهی Gcore صادر نمیشه | CNAME هنوز پخش نشده یا در کلادفلر proxied (نارنجی) گذاشتی؛ باید DNS only باشه. |
+| کنده / ضعیف | edge دیگه‌ای انتخاب کن (اسکنر). سرعت به اینترنت کاربر بستگی داره. |
+| اتمام سهم | ۱ ترابایت در ماه؛ مصرف رو در پنل Gcore → Statistics ببین. |
+
