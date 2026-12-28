@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Gcore-tunnel — by Amirjam000 (https://github.com/Amirjam000) — MIT
 """
 Gcore edge scanner (stdlib only, Python 3.8+).
 
