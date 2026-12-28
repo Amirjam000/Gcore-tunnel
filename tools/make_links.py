@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Gcore-tunnel — by Amirjam000 (https://github.com/Amirjam000) — MIT
 """ساخت لینک‌های vless برای یک کاربر از روی فایل CSV نودها (label,address,domain,port).
 usage: python3 make_links.py USER-UUID /SECRETPATH/e000 ../edges/gcore_edges_neighbors.csv [YOUR.GCORE.DOMAIN]
 اگه دامنه چهارم رو بدی، به‌جای YOUR.GCORE.DOMAIN داخل CSV گذاشته میشه."""
