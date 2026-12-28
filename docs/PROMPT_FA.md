@@ -17,7 +17,7 @@
 **کارها:**
 1. اکانت Gcore با ایمیل بساز و ایمیل رو تأیید کن (پلن PAYG، سهم رایگان ۱TB در ماه، کارت وارد نکن).
 2. یک CDN Resource بساز: custom domain = `gc.yourdomain.tld`، origin = `SERVER_IP:443` با پروتکل HTTPS، WebSockets روشن، کش خاموش (bypass)، گواهی رایگان Let's Encrypt.
-3. در DNS رکورد `gc CNAME <cname-گی‌کور>.gcorecdn.com` بزن (اگه کلادفلره DNS only). بعد گواهی رو صادر کن تا Active بشه.
+3. در DNS رکورد `gc CNAME <cname-جی‌کور>.gcorecdn.com` بزن (اگه کلادفلره DNS only). بعد گواهی رو صادر کن تا Active بشه.
 4. روی سرور: مسیر مخفی تصادفی ۱۲ کاراکتری بساز. یک اینباند xray از نوع VLESS + ws (بدون TLS) روی `127.0.0.1:61000` با path `/SECRET/e000` اضافه کن. در nginx روی بلاک 443 یک `location ~ "^/SECRET/e([0-9]{3})$"` بذار که با upgrade وب‌سوکت به `127.0.0.1:61$1` پروکسی کنه. nginx روی 443 باید گواهی معتبر داشته باشه.
 5. تست کن: درخواست WebSocket به `https://gc.yourdomain.tld/SECRET/e000` باید 101 بده؛ بعد یک اتصال واقعی xray (کلاینت روی سرور یا جای دیگه) و تست سرعت.
 6. لیست edgeها رو از `https://api.gcore.com/cdn/public-ip-list` بگیر، کشورشون رو پیدا کن، فقط کشورهای همسایه ایران (TR, AE, AM, AZ, GE, KZ, IQ, OM, QA, BH, KW, SA) رو نگه دار، هرکدوم رو با TLS (SNI = دامنه) + WebSocket تست کن و جواب‌دهنده‌ها رو نگه دار.
