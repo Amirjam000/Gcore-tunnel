@@ -1,0 +1,18 @@
+{
+  "tag": "exit-0-cdn",
+  "listen": "127.0.0.1",
+  "port": 61000,
+  "protocol": "vless",
+  "settings": {
+    "clients": [
+      { "id": "USER-UUID-1", "email": "user1" }
+    ],
+    "decryption": "none"
+  },
+  "streamSettings": {
+    "network": "ws",
+    "security": "none",
+    "wsSettings": { "path": "/SECRETPATH/e000" }
+  },
+  "sniffing": { "enabled": true, "destOverride": ["http", "tls"] }
+}
