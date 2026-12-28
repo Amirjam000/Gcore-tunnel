@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+gcore_edges.csv
+gcore_edges_links.txt
+.env
