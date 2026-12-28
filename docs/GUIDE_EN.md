@@ -4,6 +4,18 @@ Author: **Amirjam000** — https://github.com/Amirjam000
 
 Your server IP is filtered. Clients connect to **Gcore edge IPs** instead (clean IPs, including PoPs in countries next to Iran). Gcore forwards the WebSocket traffic over HTTPS to your server; nginx hands it to Xray, and Xray sends it out.
 
+## Prerequisites
+| # | Requirement | Notes |
+|---|---|---|
+| 1 | A Linux VPS outside the filtered network | Ubuntu/Debian, root or sudo over SSH, a public IPv4. The server IP itself does not need to be reachable by users. |
+| 2 | Port 443 open on the server | Gcore reaches the origin over HTTPS 443; allow it in the firewall / security group. |
+| 3 | A domain or subdomain with DNS control | Needed for the CNAME and the certificate. A free subdomain is fine if it allows CNAME or NS changes. |
+| 4 | nginx on 443 with a valid certificate | e.g. Let's Encrypt via certbot or acme.sh, because the origin protocol is HTTPS. |
+| 5 | Xray-core | Plain Xray, or a panel that can create VLESS + WebSocket inbounds (3x-ui, Marzban, ...). |
+| 6 | A Gcore account | Email signup only; free tier 1 TB/month, no card. |
+| 7 | A client app with VLESS + WS + TLS | Android: v2rayNG or Hiddify. iOS: Streisand or V2Box. Desktop: v2rayN, Nekoray or Hiddify. |
+| 8 | For the tools | Python 3.8+ (standard library only), curl, openssl. The scanner needs access to api.gcore.com and ip-api.com and should run from the users' network. |
+
 ## 1. Create a Gcore account (email only)
 1. Go to `https://gcore.com` → **Sign up** with an email and password (no Google needed).
 2. Open the confirmation link in the email.
