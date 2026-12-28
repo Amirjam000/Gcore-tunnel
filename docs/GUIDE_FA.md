@@ -1,4 +1,4 @@
-# Gcore-tunnel — عبور از فیلتر آی‌پی سرور با CDN رایگان گی‌کور (VLESS + WebSocket + TLS)
+# Gcore-tunnel — عبور از فیلتر آی‌پی سرور با CDN رایگان جی‌کور (VLESS + WebSocket + TLS)
 
 سازنده: **Amirjam000** — https://github.com/Amirjam000
 
@@ -7,10 +7,10 @@
 ایده: آی‌پی سرور فیلتره. کاربر به‌جای سرور به **edge های Gcore** وصل میشه (آی‌پی‌های تمیز، حتی تو کشورهای همسایه ایران مثل ترکیه، امارات، عراق، ارمنستان...). Gcore ترافیک WebSocket رو با HTTPS به سرور ما می‌رسونه، nginx اون رو به xray می‌ده و xray از خروجی ما بیرون می‌ره.
 
 ```
-کاربر ──TLS(SNI=gc.دامنه)──> edge گی‌کور (مثلا استانبول) ──HTTPS──> nginx:443 سرور ──WS──> xray 127.0.0.1:61000 ──> اینترنت
+کاربر ──TLS(SNI=gc.دامنه)──> edge جی‌کور (مثلا استانبول) ──HTTPS──> nginx:443 سرور ──WS──> xray 127.0.0.1:61000 ──> اینترنت
 ```
 
-- رایگان: پلن PAYG گی‌کور ماهی **۱ ترابایت** CDN رایگان داره، بدون کارت (فقط ایمیل).
+- رایگان: پلن PAYG جی‌کور ماهی **۱ ترابایت** CDN رایگان داره، بدون کارت (فقط ایمیل).
 - پروتکل: VLESS + WS + TLS ، پورت 443.
 - نیاز: یه دامنه (یا زیردامنه) که DNSش دست خودت باشه، یه سرور با nginx روی 443 و گواهی معتبر، و xray.
 
@@ -57,7 +57,7 @@ gc   CNAME   cl-xxxxxxxx.gcorecdn.com     (اگه کلادفلره: DNS only / �
 ```
 vless://UUID@gc.yourdomain.tld:443?encryption=none&security=tls&sni=gc.yourdomain.tld&fp=chrome&alpn=http%2F1.1&type=ws&host=gc.yourdomain.tld&path=%2FSECRET%2Fe000#Gcore
 ```
-نکته مهم: **address** رو میشه هر آی‌پی edge گی‌کور گذاشت (sni و host همون دامنه بمونه). اینطوری کاربر انتخاب می‌کنه از کدوم کشور وارد بشه.
+نکته مهم: **address** رو میشه هر آی‌پی edge جی‌کور گذاشت (sni و host همون دامنه بمونه). اینطوری کاربر انتخاب می‌کنه از کدوم کشور وارد بشه.
 ساخت دسته‌ای: `python3 tools/make_links.py UUID /SECRET/e000 edges/gcore_edges_neighbors.csv gc.yourdomain.tld`
 
 ## ۶) پیدا کردن edge های خوب (اسکنر)
