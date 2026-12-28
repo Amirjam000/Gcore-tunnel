@@ -110,3 +110,10 @@ Made by **[Amirjam000](https://github.com/Amirjam000)**. Issues and pull request
 
 ## License
 MIT — see `LICENSE`. © 2026 Amirjam000
+
+**Copyright © 2026 Amirjam000. All rights reserved by the author under the MIT License terms.** You may use this project freely, but copying or republishing it under your own name without crediting Amirjam000 and linking this repository is theft, violates the license, and is not permitted.
+
+---
+**© 2026 [Amirjam000](https://github.com/Amirjam000) — تمامی حقوق این پروژه برای سازنده محفوظ است.**
+
+استفاده از این پروژه آزاد است، اما کپی کردن یا انتشار آن به نام خود بدون ذکر نام سازنده (Amirjam000) و لینک این ریپو، **سرقت محسوب می‌شود و حرام و غیراخلاقی است** و رضایت سازنده بر آن نیست.
