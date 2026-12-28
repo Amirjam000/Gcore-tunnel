@@ -1,4 +1,6 @@
-# متد Gcore CDN برای عبور از فیلتر آی‌پی سرور (VLESS + WebSocket + TLS)
+# Gcore-tunnel — عبور از فیلتر آی‌پی سرور با CDN رایگان گی‌کور (VLESS + WebSocket + TLS)
+
+سازنده: **Amirjam000** — https://github.com/Amirjam000
 
 [English version → GUIDE_EN.md](GUIDE_EN.md) · ساختار → [ARCHITECTURE.md](ARCHITECTURE.md)
 
@@ -77,3 +79,5 @@ python3 tools/gcore_edge_scan.py --domain gc.yourdomain.tld --path /SECRET/e000 
 | کنده / ضعیف | edge دیگه‌ای انتخاب کن (اسکنر). سرعت به اینترنت کاربر بستگی داره. |
 | اتمام سهم | ۱ ترابایت در ماه؛ مصرف رو در پنل Gcore → Statistics ببین. |
 
+---
+سازنده: Amirjam000 · مجوز: MIT
