@@ -1,4 +1,4 @@
-# Gcore-tunnel — VLESS + WebSocket + TLS behind Gcore's free CDN
+# Gcore-tunnel — multi-protocol tunnel behind Gcore's free CDN
 
 **Author:** [Amirjam000](https://github.com/Amirjam000) · **License:** MIT · **Language:** English / فارسی
 
@@ -9,6 +9,11 @@ When a server's IP is filtered, clients can still reach it through a CDN: they c
 ```
 client ──TLS (SNI = cdn.example.com)──▶ Gcore edge (any PoP) ──HTTPS──▶ nginx :443 ──WS──▶ xray 127.0.0.1:61000 ──▶ internet
 ```
+
+## Protocols (new)
+Through Gcore (HTTP only): **VLESS-WS, VLESS-XHTTP, VLESS-HTTPUpgrade, VMess-WS, Trojan-WS** — all five tested through a Gcore edge on 2026-12-29 — plus VLESS-gRPC (experimental).
+Direct to the server IP (no CDN): **VLESS-Reality, VLESS-XHTTP-Reality, VLESS raw TCP, VMess-TCP, WireGuard, OpenVPN**.
+Full table, setup and speed tips: **[docs/PROTOCOLS.md](docs/PROTOCOLS.md)**.
 
 ## Why Gcore
 - Free PAYG tier with **1 TB/month** of CDN traffic; signup with an email only.
@@ -23,13 +28,18 @@ client ──TLS (SNI = cdn.example.com)──▶ Gcore edge (any PoP) ──HTT
 | `docs/GUIDE_EN.md` | The same guide in English |
 | `docs/PROMPT_FA.md` | Ready-to-paste prompt for an AI agent to do the whole setup |
 | `docs/ARCHITECTURE.md` | How the pieces fit together and why each setting matters |
-| `server/xray-inbound.json` | Xray inbound template (VLESS, ws, no TLS, localhost only) |
-| `server/nginx-location.conf` | nginx `location` block for the 443 server |
+| `docs/PROTOCOLS.md` | Every protocol: which pass the CDN, ports, setup, speed tips (EN + FA) |
+| `server/xray-inbound.json` | Simple Xray inbound (VLESS, ws, no TLS, localhost only) |
+| `server/xray-server.json` | Full multi-protocol Xray server: 6 CDN inbounds + Reality, XHTTP-Reality, raw TCP, VMess-TCP, WireGuard |
+| `server/nginx-location.conf` | nginx `location` blocks for the 443 server (per-exit WS + every CDN protocol + speed-test file) |
+| `server/nginx-snippet-upgrade.conf` | Shared nginx settings for WebSocket/HTTPUpgrade (no buffering, tcp_nodelay) |
+| `server/tune.sh` | Speed tuning: BBR + fq, TCP buffers, TCP Fast Open |
+| `server/openvpn/setup_openvpn.sh` | Direct OpenVPN server + client profile |
 | `server/test_ws.sh` | WebSocket upgrade check (expects `101`) |
-| `tools/gcore_edge_scan.py` | Edge scanner: official IP list → country filter → TLS+WS test → CSV / vless links |
-| `tools/make_links.py` | Builds vless links for one user from an edges CSV |
+| `tools/gcore_edge_scan.py` | Edge scanner: official IP list → country filter → TLS+WS test → optional download-speed ranking (`--speed`) → CSV / vless links |
+| `tools/make_links.py` | Builds links for one user: any CDN protocol × every edge, plus direct links |
 | `edges/gcore_edges_neighbors.csv` | 16 edges in Iran's neighbouring countries that passed the WS test |
-| `examples/xray-client.json` | Minimal Xray client config for testing a link |
+| `examples/xray-client.json`, `examples/xray-client-xhttp.json` | Minimal Xray client configs (new flat outbound format, Xray 25+) |
 
 ## Quick start
 1. **Gcore account** at gcore.com (email + password, confirm email). Keep the free PAYG plan; no card needed.
@@ -100,7 +110,7 @@ client ──TLS (SNI = cdn.example.com)──▶ Gcore edge (any PoP) ──HTT
 
 وقتی آی‌پی سرور فیلتره، کاربر به آی‌پی‌های تمیز edge جی‌کور وصل میشه (حتی نودهای ترکیه، امارات، عراق، ارمنستان، آذربایجان، گرجستان و...) و جی‌کور ترافیک وب‌سوکت رو با HTTPS به سرور می‌رسونه؛ nginx اون رو به xray میده.
 - رایگان: ماهی ۱ ترابایت، ثبت‌نام فقط با ایمیل، بدون کارت.
-- پروتکل: VLESS + WS + TLS روی 443.
+- پروتکل‌ها از روی جی‌کور: VLESS-WS، VLESS-XHTTP، VLESS-HTTPUpgrade، VMess-WS، Trojan-WS (+ gRPC آزمایشی). مستقیم: Reality، XHTTP-Reality، TCP خام، VMess-TCP، وایرگارد، اوپن‌وی‌پی‌ان — جزئیات و افزایش سرعت: [docs/PROTOCOLS.md](docs/PROTOCOLS.md)
 - آموزش قدم‌به‌قدم: [docs/GUIDE_FA.md](docs/GUIDE_FA.md) — پرامپت آماده برای هوش مصنوعی: [docs/PROMPT_FA.md](docs/PROMPT_FA.md)
 - اسکنر نودها: `tools/gcore_edge_scan.py` (از اینترنت خود کاربر اجرا کنید)
 - لیست ۱۶ نود تست‌شده در کشورهای همسایه: `edges/gcore_edges_neighbors.csv`
