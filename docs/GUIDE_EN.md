@@ -70,6 +70,9 @@ Run it from the users' own network. `edges/gcore_edges_neighbors.csv` lists 16 e
 ## 7. Several exits on one server
 One inbound per exit: port `61000+N`, path `/SECRET/eNNN` (three digits). The single nginx regex maps `eNNN` to `127.0.0.1:61NNN`, and each user gets one link per exit (× per edge if you want).
 
+## 8. More protocols and more speed
+XHTTP, HTTPUpgrade, VMess, Trojan, gRPC, the direct protocols (Reality, WireGuard, OpenVPN, ...) and speed tuning are in [PROTOCOLS.md](PROTOCOLS.md). In short: full server config `server/xray-server.json`, tuning `sudo bash server/tune.sh`, and `--speed` on the scanner ranks edges by real download speed.
+
 ## Troubleshooting
 | Symptom | Cause / fix |
 |---|---|
