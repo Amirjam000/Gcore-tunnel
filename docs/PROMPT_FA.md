@@ -25,7 +25,8 @@
 6. لیست edgeها رو از `https://api.gcore.com/cdn/public-ip-list` بگیر، کشورشون رو پیدا کن، فقط کشورهای همسایه ایران (TR, AE, AM, AZ, GE, KZ, IQ, OM, QA, BH, KW, SA) رو نگه دار، هرکدوم رو با TLS (SNI = دامنه) + WebSocket تست کن و جواب‌دهنده‌ها رو نگه دار.
 7. برای هر کاربر لینک بساز:
    `vless://UUID@<edge-ip یا دامنه>:443?encryption=none&security=tls&sni=gc.yourdomain.tld&fp=chrome&alpn=http%2F1.1&type=ws&host=gc.yourdomain.tld&path=%2FSECRET%2Fe000#Gcore-<شهر>`
-8. در آخر خلاصه بده: CNAME، مسیر (بدون نمایش UUID)، تعداد edge سالم، نتیجه تست سرعت، و جای بکاپ‌ها.
+8. (اختیاری، چندپروتکلی) طبق `docs/PROTOCOLS.md` اینباندهای `server/xray-server.json` رو هم اضافه کن: پشت CDN (VLESS-XHTTP با mode=packet-up، VLESS-HTTPUpgrade، VMess-WS، Trojan-WS) و مستقیم (Reality، XHTTP-Reality، وایرگارد روی خود Xray، و در صورت نیاز OpenVPN با `server/openvpn/setup_openvpn.sh`). هر کدوم رو با یه کلاینت واقعی تست کن. برای سرعت `server/tune.sh` رو اجرا کن و اسکنر رو با `--speed` بزن.
+9. در آخر خلاصه بده: CNAME، مسیر (بدون نمایش UUID)، تعداد edge سالم، نتیجه تست سرعت، و جای بکاپ‌ها.
 
 (فایل‌های همراه این پرامپت: فایل‌های پوشه‌های server/ و tools/ همین ریپو.)
 
