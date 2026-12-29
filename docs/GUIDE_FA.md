@@ -81,6 +81,9 @@ python3 tools/gcore_edge_scan.py --domain gc.yourdomain.tld --path /SECRET/e000 
 - **از داخل ایران / همون اینترنت کاربر اجرا کن** تا نتیجه واقعی بده.
 - `../edges/gcore_edges_neighbors.csv` ۱۶ نود تست‌شده‌ست (YOUR.GCORE.DOMAIN رو با دامنه خودت عوض کن).
 
+## ۷) پروتکل‌های بیشتر و سرعت بیشتر
+برای XHTTP، HTTPUpgrade، VMess، Trojan، gRPC و پروتکل‌های مستقیم (Reality، وایرگارد، اوپن‌وی‌پی‌ان و...) و تنظیمات سرعت، [PROTOCOLS.md](PROTOCOLS.md) رو ببین. خلاصه: کانفیگ کامل سرور `server/xray-server.json`، تنظیم سرعت `sudo bash server/tune.sh`، و اسکنر با `--speed` نودها رو بر اساس سرعت واقعی مرتب می‌کنه.
+
 ## عیب‌یابی
 | علامت | علت / راه‌حل |
 |---|---|
