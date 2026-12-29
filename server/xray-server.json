@@ -1,0 +1,424 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "tag": "cdn-vless-ws",
+      "listen": "127.0.0.1",
+      "port": 61000,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "ws",
+        "wsSettings": {
+          "path": "/SECRETPATH/vless-ws"
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "cdn-vless-xhttp",
+      "listen": "127.0.0.1",
+      "port": 61001,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "xhttpSettings": {
+          "path": "/SECRETPATH/vless-xhttp",
+          "mode": "auto"
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "cdn-vless-hu",
+      "listen": "127.0.0.1",
+      "port": 61002,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "httpupgrade",
+        "httpupgradeSettings": {
+          "path": "/SECRETPATH/vless-hu"
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "cdn-vmess-ws",
+      "listen": "127.0.0.1",
+      "port": 61003,
+      "protocol": "vmess",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "wsSettings": {
+          "path": "/SECRETPATH/vmess-ws"
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "cdn-trojan-ws",
+      "listen": "127.0.0.1",
+      "port": 61004,
+      "protocol": "trojan",
+      "settings": {
+        "clients": [
+          {
+            "password": "TROJAN-PASSWORD-1",
+            "email": "user1"
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "wsSettings": {
+          "path": "/SECRETPATH/trojan-ws"
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "cdn-vless-grpc",
+      "listen": "127.0.0.1",
+      "port": 61005,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "grpc",
+        "grpcSettings": {
+          "serviceName": "SECRETPATH-grpc"
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "direct-vless-reality-vision",
+      "listen": "0.0.0.0",
+      "port": 8443,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1",
+            "flow": "xtls-rprx-vision"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "raw",
+        "security": "reality",
+        "realitySettings": {
+          "target": "www.microsoft.com:443",
+          "serverNames": [
+            "www.microsoft.com"
+          ],
+          "privateKey": "REALITY-PRIVATE-KEY",
+          "shortIds": [
+            "0123456789abcdef"
+          ]
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "direct-vless-xhttp-reality",
+      "listen": "0.0.0.0",
+      "port": 2053,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "reality",
+        "xhttpSettings": {
+          "path": "/SECRETPATH/xr",
+          "mode": "auto"
+        },
+        "realitySettings": {
+          "target": "www.microsoft.com:443",
+          "serverNames": [
+            "www.microsoft.com"
+          ],
+          "privateKey": "REALITY-PRIVATE-KEY",
+          "shortIds": [
+            "0123456789abcdef"
+          ]
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "direct-vless-tcp-raw",
+      "listen": "0.0.0.0",
+      "port": 20001,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "raw",
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      }
+    },
+    {
+      "tag": "direct-vless-tcp-http",
+      "listen": "0.0.0.0",
+      "port": 20002,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "raw",
+        "rawSettings": {
+          "header": {
+            "type": "http",
+            "request": {
+              "path": [
+                "/"
+              ],
+              "headers": {
+                "Host": [
+                  "www.speedtest.net"
+                ]
+              }
+            }
+          }
+        },
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      }
+    },
+    {
+      "tag": "direct-vmess-tcp",
+      "listen": "0.0.0.0",
+      "port": 20003,
+      "protocol": "vmess",
+      "settings": {
+        "clients": [
+          {
+            "id": "USER-UUID-1",
+            "email": "user1"
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "raw",
+        "sockopt": {
+          "tcpFastOpen": true
+        }
+      }
+    },
+    {
+      "tag": "direct-wireguard",
+      "listen": "0.0.0.0",
+      "port": 51820,
+      "protocol": "wireguard",
+      "settings": {
+        "secretKey": "WG-SERVER-PRIVATE-KEY",
+        "mtu": 1420,
+        "peers": [
+          {
+            "publicKey": "WG-CLIENT-PUBLIC-KEY",
+            "allowedIPs": [
+              "10.66.0.2/32"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "tag": "direct",
+      "streamSettings": {
+        "sockopt": {
+          "domainStrategy": "UseIPv4",
+          "tcpFastOpen": true
+        }
+      }
+    },
+    {
+      "protocol": "blackhole",
+      "tag": "block"
+    }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "type": "field",
+        "ip": [
+          "geoip:private"
+        ],
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "protocol": [
+          "bittorrent"
+        ],
+        "outboundTag": "block"
+      }
+    ]
+  },
+  "policy": {
+    "levels": {
+      "0": {
+        "handshake": 4,
+        "connIdle": 300,
+        "uplinkOnly": 1,
+        "downlinkOnly": 1,
+        "bufferSize": 512
+      }
+    }
+  }
+}
