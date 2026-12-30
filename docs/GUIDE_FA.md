@@ -70,7 +70,7 @@ gc   CNAME   cl-xxxxxxxx.gcorecdn.com     (اگه کلادفلره: DNS only / �
 vless://UUID@gc.yourdomain.tld:443?encryption=none&security=tls&sni=gc.yourdomain.tld&fp=chrome&alpn=http%2F1.1&type=ws&host=gc.yourdomain.tld&path=%2FSECRET%2Fe000#Gcore
 ```
 نکته مهم: **address** رو میشه هر آی‌پی edge جی‌کور گذاشت (sni و host همون دامنه بمونه). اینطوری کاربر انتخاب می‌کنه از کدوم کشور وارد بشه.
-ساخت دسته‌ای: `python3 tools/make_links.py UUID /SECRET/e000 edges/gcore_edges_neighbors.csv gc.yourdomain.tld`
+ساخت دسته‌ای: `python3 tools/make_links.py --uuid UUID --secret SECRET --csv edges/gcore_edges_neighbors.csv --domain gc.yourdomain.tld --protos ws` (برای چیدمان e000 مسیر لینک‌ها رو عوض کن) — یا نصب خودکار همه‌چیز: `sudo bash server/setup.sh gc.yourdomain.tld`
 
 ## ۶) پیدا کردن edge های خوب (اسکنر)
 ```
