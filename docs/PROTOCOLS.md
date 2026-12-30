@@ -48,6 +48,9 @@ python3 tools/make_links.py --uuid UUID --secret SECRETPATH \
   --wg-client-priv WG-CLIENT-PRIVATE --wg-server-pub WG-SERVER-PUBLIC --wg-addr 10.66.0.2
 ```
 
+## Auto (balancer) config
+`python3 tools/make_auto.py links.txt > auto.json` — every CDN link becomes a balancer member; Xray probes them each minute and uses the fastest healthy ones. Best default for users on changing networks.
+
 ## Faster routing
 - **Pick edges by speed, not only ping:** `python3 tools/gcore_edge_scan.py ... --speed /SECRETPATH/speed.bin` downloads a 2 MB file through the lowest-latency edges and sorts them by Mbit/s. Run it from the users' own network.
 - **Try XHTTP and HTTPUpgrade:** HTTPUpgrade has less framing than WebSocket; in our 2026-12-29 test through the same Gcore edge it reached ~75 Mbit/s vs ~52 for WS (one run, numbers vary).
