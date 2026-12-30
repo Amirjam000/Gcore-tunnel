@@ -34,8 +34,7 @@ def outbound(link, i):
         return None, net
     sni = q.get("sni") or q.get("host")
     ss = {"network": net, "security": "tls",
-          "tlsSettings": {"serverName": sni, "fingerprint": FPS[i % 3], "alpn": q.get("alpn", "http/1.1").split(",")},
-          "sockopt": {"tcpFastOpen": True, "tcpNoDelay": True}}
+          "tlsSettings": {"serverName": sni, "fingerprint": FPS[i % 3], "alpn": q.get("alpn", "http/1.1").split(",")}}
     if net == "ws":
         ss["wsSettings"] = {"path": q.get("path", "/"), "host": q.get("host", sni)}
     elif net == "httpupgrade":
@@ -67,10 +66,10 @@ def build(links, name):
             "outbounds": outs + [{"tag": "direct", "protocol": "freedom"}, {"tag": "block", "protocol": "blackhole"}],
             "policy": {"levels": {"0": {"handshake": 8, "connIdle": 300, "uplinkOnly": 2, "downlinkOnly": 5}}},
             "burstObservatory": {"subjectSelector": ["lb-"], "pingConfig": {"destination": "https://www.gstatic.com/generate_204",
-                                 "interval": "1m", "connectivity": "", "timeout": "5s", "sampling": 3}},
-            "routing": {"domainStrategy": "IPIfNonMatch",
+                                 "interval": "30s", "connectivity": "", "timeout": "4s", "sampling": 4}},
+            "routing": {"domainStrategy": "AsIs",
                         "balancers": [{"tag": "best", "selector": ["lb-"], "fallbackTag": "lb-00",
-                                       "strategy": {"type": "leastLoad", "settings": {"expected": 2, "maxRTT": "1500ms", "tolerance": 0.2}}}],
+                                       "strategy": {"type": "leastLoad", "settings": {"expected": 1, "maxRTT": "2000ms", "tolerance": 0.3}}}],
                         "rules": [{"type": "field", "network": "udp", "port": "443", "outboundTag": "block"},
                                   {"type": "field", "ip": ["geoip:private"], "outboundTag": "direct"},
                                   {"type": "field", "network": "tcp,udp", "balancerTag": "best"}]}}
