@@ -48,13 +48,19 @@ def outbound(link, i):
     return {"protocol": "vless", "settings": {"address": u.hostname, "port": u.port or 443, "id": u.username, "encryption": "none"}, "streamSettings": ss}, net
 
 
-def build(links, name):
+def build(links, name, frag=True):
     outs = []
     for l in links:
-        o, _ = outbound(l, len(outs))
+        o, net = outbound(l, len(outs))
         if o:
             o["tag"] = f"lb-{len(outs):02d}"
             outs.append(o)
+            if frag and net in ("ws", "httpupgrade"):
+                # TLS ClientHello fragment copy (PattNG/patterniha style) for disrupted networks
+                f = json.loads(json.dumps(o))
+                f["tag"] = f"lb-{len(outs):02d}"
+                f["streamSettings"]["sockopt"] = {"dialerProxy": "frag"}
+                outs.append(f)
     if not outs:
         sys.exit("no usable CDN links (need ws/httpupgrade/xhttp/grpc with tls)")
     return {"remarks": name,
@@ -63,10 +69,11 @@ def build(links, name):
             "inbounds": [{"tag": "socks", "port": 10808, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": True},
                           "sniffing": {"enabled": True, "destOverride": ["http", "tls"]}},
                          {"tag": "http", "port": 10809, "listen": "127.0.0.1", "protocol": "http"}],
-            "outbounds": outs + [{"tag": "direct", "protocol": "freedom"}, {"tag": "block", "protocol": "blackhole"}],
+            "outbounds": outs + [{"tag": "frag", "protocol": "freedom", "settings": {"fragment": {"packets": "tlshello", "length": "50-100", "interval": "10-20"}}},
+                                 {"tag": "direct", "protocol": "freedom"}, {"tag": "block", "protocol": "blackhole"}],
             "policy": {"levels": {"0": {"handshake": 8, "connIdle": 300, "uplinkOnly": 2, "downlinkOnly": 5}}},
             "burstObservatory": {"subjectSelector": ["lb-"], "pingConfig": {"destination": "https://www.gstatic.com/generate_204",
-                                 "interval": "30s", "connectivity": "", "timeout": "4s", "sampling": 4}},
+                                 "interval": "90s", "connectivity": "", "timeout": "5s", "sampling": 2}},
             "routing": {"domainStrategy": "AsIs",
                         "balancers": [{"tag": "best", "selector": ["lb-"], "fallbackTag": "lb-00",
                                        "strategy": {"type": "leastLoad", "settings": {"expected": 1, "maxRTT": "2000ms", "tolerance": 0.3}}}],
@@ -81,13 +88,14 @@ def main():
     ap.add_argument("--name", default="⚡ Gcore Auto")
     ap.add_argument("--only", help="comma list of transports to keep: ws,httpupgrade,xhttp,grpc")
     ap.add_argument("--array", action="store_true", help="wrap in a JSON array (subscription format)")
+    ap.add_argument("--no-fragment", action="store_true", help="skip the TLS-fragment copies of ws/hu links")
     a = ap.parse_args()
     txt = sys.stdin.read() if a.links == "-" else open(a.links).read()
     links = [l.strip() for l in txt.split() if "://" in l]
     if a.only:
         keep = set(a.only.split(","))
         links = [l for l in links if outbound(l, 0)[1] in keep]
-    cfg = build(links, a.name)
+    cfg = build(links, a.name, frag=not a.no_fragment)
     json.dump([cfg] if a.array else cfg, sys.stdout, ensure_ascii=False, indent=1)
     print()
 
