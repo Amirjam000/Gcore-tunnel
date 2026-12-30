@@ -15,6 +15,54 @@ Through Gcore (HTTP only): **VLESS-WS, VLESS-XHTTP, VLESS-HTTPUpgrade, VMess-WS,
 Direct to the server IP (no CDN): **VLESS-Reality, VLESS-XHTTP-Reality, VLESS raw TCP, VMess-TCP, WireGuard, OpenVPN**.
 Full table, setup and speed tips: **[docs/PROTOCOLS.md](docs/PROTOCOLS.md)**.
 
+## 🚀 Installation / آموزش نصب
+
+**فارسی (قدم‌به‌قدم)** — روی یک سرور Ubuntu/Debian بیرون از ایران با دسترسی root:
+
+1. **اکانت جی‌کور** بساز (gcore.com، فقط ایمیل). در CDN یک Resource بساز: دامنه `cdn.example.com`، origin = `آی‌پی-سرور:443` با **HTTPS**، **WebSockets روشن**، کش **خاموش**. رکورد DNS: `cdn CNAME cl-xxxx.gcorecdn.com` (در کلادفلر خاکستری/DNS only) و گواهی رایگان Let's Encrypt رو در جی‌کور صادر کن.
+2. **نصب پیش‌نیازها روی سرور:**
+   ```bash
+   apt update && apt install -y nginx git python3 openssl curl
+   bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install
+   git clone https://github.com/Amirjam000/Gcore-tunnel && cd Gcore-tunnel
+   ```
+3. **گواهی HTTPS برای nginx سرور** (چون جی‌کور با HTTPS به سرور وصل میشه). ساده‌ترین راه: یه زیردامنه مثل `origin.example.com` با رکورد A به آی‌پی سرور بساز و:
+   ```bash
+   apt install -y certbot python3-certbot-nginx
+   certbot --nginx -d origin.example.com
+   ```
+4. **نصب خودکار تانل** (کلیدها، UUID، مسیر مخفی، کانفیگ Xray و nginx و همه لینک‌ها رو خودش می‌سازه):
+   ```bash
+   sudo bash server/setup.sh cdn.example.com
+   ```
+5. خطی که اسکریپت چاپ می‌کنه (`include /etc/nginx/snippets/gcore-locations.conf;`) رو داخل بلاک `server { listen 443 ssl; ... }` فایل nginx بذار، بعد:
+   ```bash
+   nginx -t && systemctl reload nginx && systemctl restart xray
+   sudo bash server/tune.sh          # افزایش سرعت (BBR)
+   ```
+6. **تست:** `bash server/test_ws.sh cdn.example.com /مسیر-مخفی/vless-ws` باید `101` بده. لینک‌ها توی `/root/gcore-links.txt` هستن؛ توی v2rayNG یا Hiddify وارد کن.
+7. **نود سریع‌تر:** از اینترنت خود کاربر اجرا کن:
+   ```bash
+   python3 tools/gcore_edge_scan.py --domain cdn.example.com --path /مسیر-مخفی/vless-ws --speed /مسیر-مخفی/speed.bin --countries TR,AE,AM,AZ,GE --top 10
+   ```
+8. (اختیاری) **اوپن‌وی‌پی‌ان مستقیم:** `sudo bash server/openvpn/setup_openvpn.sh 1194 udp user1`
+
+پورت‌های مستقیم (8443، 2053، 20001-20003 و UDP 51820) رو فقط اگه لازم داری توی فایروال باز کن؛ برای مسیر جی‌کور فقط پورت 443 لازمه.
+
+**English (quick)**
+```bash
+# 1. Gcore: CDN resource for cdn.example.com -> origin SERVER_IP:443 (HTTPS), WebSockets on, cache off, CNAME + free LE cert
+# 2. server
+apt update && apt install -y nginx git python3 openssl curl
+bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install
+git clone https://github.com/Amirjam000/Gcore-tunnel && cd Gcore-tunnel
+certbot --nginx -d origin.example.com      # any valid cert for nginx :443
+sudo bash server/setup.sh cdn.example.com  # secrets, Xray + nginx config, all links -> /root/gcore-links.txt
+# add the printed "include ...gcore-locations.conf;" inside your 443 server block, then:
+nginx -t && systemctl reload nginx && systemctl restart xray
+sudo bash server/tune.sh                   # BBR + buffers
+```
+
 ## Why Gcore
 - Free PAYG tier with **1 TB/month** of CDN traffic; signup with an email only.
 - **WebSockets** supported on the CDN resource.
@@ -33,6 +81,7 @@ Full table, setup and speed tips: **[docs/PROTOCOLS.md](docs/PROTOCOLS.md)**.
 | `server/xray-server.json` | Full multi-protocol Xray server: 6 CDN inbounds + Reality, XHTTP-Reality, raw TCP, VMess-TCP, WireGuard |
 | `server/nginx-location.conf` | nginx `location` blocks for the 443 server (per-exit WS + every CDN protocol + speed-test file) |
 | `server/nginx-snippet-upgrade.conf` | Shared nginx settings for WebSocket/HTTPUpgrade (no buffering, tcp_nodelay) |
+| `server/setup.sh` | One-command install: fresh secrets, Xray + nginx config, all client links |
 | `server/tune.sh` | Speed tuning: BBR + fq, TCP buffers, TCP Fast Open |
 | `server/openvpn/setup_openvpn.sh` | Direct OpenVPN server + client profile |
 | `server/test_ws.sh` | WebSocket upgrade check (expects `101`) |
