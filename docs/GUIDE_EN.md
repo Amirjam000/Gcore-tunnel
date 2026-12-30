@@ -57,7 +57,7 @@ After a few minutes, issue the Let's Encrypt certificate in Gcore until it shows
 vless://UUID@cdn.example.com:443?encryption=none&security=tls&sni=cdn.example.com&fp=chrome&alpn=http%2F1.1&type=ws&host=cdn.example.com&path=%2FSECRET%2Fe000#Gcore
 ```
 Replace the `address` (after `@`) with any Gcore edge IP to choose the entry country; keep `sni` and `host` on your domain.
-Batch: `python3 tools/make_links.py UUID /SECRET/e000 edges/gcore_edges_neighbors.csv cdn.example.com`
+Batch: `python3 tools/make_links.py --uuid UUID --secret SECRET --csv edges/gcore_edges_neighbors.csv --domain cdn.example.com --protos ws` (for the per-exit `e000` layout, edit the path in the links)
 Test locally with `examples/xray-client.json` (SOCKS on 127.0.0.1:10808).
 
 ## 6. Find good edges
